@@ -1,0 +1,8 @@
+# Dependencies & build artifacts
+node_modules/
+android/app/build/
+android/.gradle/
+build/
+.gradle/
+.DS_Store
+local.properties

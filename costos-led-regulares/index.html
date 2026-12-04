@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Costos LED &amp; Regulares</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0e172a" />
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0e172a;
+      --surface-2: #142038;
+      --surface-3: #1b2a47;
+      --border: #233352;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --radius: 14px;
+      --nav-h: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    body {
+      padding-bottom: calc(var(--nav-h) + 20px);
+    }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge-pill {
+      background: var(--primary-soft);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 4px 0 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .item-meta {
+      margin: 3px 0 0;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .metrics-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .metric-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 9px;
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .metric-val {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .pos { color: var(--success); }
+    .neg { color: var(--danger); }
+    .warn { color: var(--warning); }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn:hover {
+      background: var(--surface-3);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .input, .select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mode-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 7px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .calc-preview {
+      background: var(--surface-2);
+      border: 1px dashed rgba(59, 130, 246, 0.45);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .recipe-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+
+    .recipe-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .alert-banner {
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      border: 1px solid;
+    }
+
+    .alert-ok {
+      background: var(--success-soft);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: #bbf7d0;
+    }
+
+    .alert-over {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+    }
+
+    .progress-wrap {
+      background: var(--surface-2);
+      border-radius: 999px;
+      height: 9px;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .progress-bar.over {
+      background: var(--danger);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--nav-h);
+      background: rgba(14, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .nav-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 18px 10px;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div>
+        <h1 class="brand-title">Costos LED &amp; Regulares</h1>
+        <p class="brand-sub">Monotributo Cat. B · PV 00001 / 00002</p>
+      </div>
+      <span class="badge-pill">Cat. B</span>
+    </header>
+
+    <main id="viewContainer"></main>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="Navegación principal">
+    <button type="button" class="nav-btn active" data-tab="catalogo">
+      <span class="nav-icon">📦</span>
+      <span>Catálogo</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="insumos">
+      <span class="nav-icon">🧱</span>
+      <span>Insumos</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="arca">
+      <span class="nav-icon">📊</span>
+      <span>ARCA/Métr.</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="backup">
+      <span class="nav-icon">💾</span>
+      <span>Exp./Imp.</span>
+    </button>
+  </nav>
+
+  <!-- Modal Nuevo Insumo -->
+  <div class="modal-backdrop" id="newSupplyModal" role="dialog" aria-modal="true" aria-labelledby="newSupplyTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="newSupplyTitle">Nuevo Ítem de Insumo</h2>
+        <button type="button" class="btn btn-sm" id="closeSupplyModalBtn">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="nsName">Nombre del insumo</label>
+        <input type="text" id="nsName" class="input" placeholder="Ej: Acrílico, Cable, Telgopor..." />
+      </div>
+
+      <div class="field">
+        <label for="nsPrice">Precio ($)</label>
+        <input type="number" id="nsPrice" class="input" value="0" min="0" step="0.01" />
+      </div>
+
+      <div class="field">
+        <label>Forma de cálculo</label>
+        <div class="mode-group" id="nsModeGroup">
+          <button type="button" class="mode-btn active" data-mode="metro">Metro</button>
+          <button type="button" class="mode-btn" data-mode="unidad">Unidad</button>
+          <button type="button" class="mode-btn" data-mode="area_cm2">Cálculo superficie</button>
+          <button type="button" class="mode-btn" data-mode="rollo">Rollo</button>
+        </div>
+      </div>
+
+      <div id="nsDynamicFields"></div>
+      <div class="calc-preview" id="nsPreview"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="saveNewSupplyBtn">Guardar ítem</button>
+        <button type="button" class="btn" id="cancelSupplyModalBtn">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nuevo / Editar Producto de Catálogo -->
+  <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="productModalTitle">Nuevo Producto</h2>
+        <button type="button" class="btn btn-sm" id="closeProductModalBtn">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="prodName">Nombre del producto</label>
+        <input type="text" id="prodName" class="input" placeholder="Ej: Cartel Luz Luminoso..." />
+      </div>
+
+      <div class="field">
+        <label for="prodPrice">Precio Venta ($)</label>
+        <input type="number" id="prodPrice" class="input" value="39000" min="0" step="1" />
+      </div>
+
+      <div class="field">
+        <label for="prodSupplySelect">Agregar insumo desde la lista</label>
+        <div class="two-col">
+          <select id="prodSupplySelect" class="select"></select>
+          <button type="button" class="btn btn-primary" id="addRecipeItemBtn">+ Agregar insumo</button>
+        </div>
+      </div>
+
+      <div class="recipe-list" id="prodRecipeList"></div>
+
+      <div class="calc-preview" id="prodCostPreview"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="saveProductBtn">Guardar producto</button>
+        <button type="button" class="btn" id="cancelProductModalBtn">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none" />
+
+  <script>
+    const STORAGE_KEY = "costos_led_regulares_v4";
+    const TOPE_ANUAL_CAT_B = 17595182.74;
+    const PROMEDIO_MENSUAL_CAT_B = 1466265.23;
+
+    const DEFAULT_DATA = {
+      activeTab: "catalogo",
+      editingSupplyId: null,
+      editingProductId: null,
+      draftRecipeIds: [],
+      newSupplyDraft: {
+        name: "",
+        price: 0,
+        mode: "metro",
+        metroLargo: 1,
+        metroUsado: 1,
+        unidadCant: 1,
+        tableroAncho: 100,
+        tableroAlto: 100,
+        usadoAncho: 30,
+        usadoAlto: 30,
+        rolloLargo: 80,
+        rolloUsado: 1,
+        rolloVueltas: 3
+      },
+      supplies: [
+        {
+          id: "sup-mdf",
+          name: "Madera MDF",
+          price: 28000,
+          mode: "area_cm2",
+          tableroAncho: 183,
+          tableroAlto: 122,
+          usadoAncho: 55,
+          usadoAlto: 35
+        },
+        {
+          id: "sup-cinta",
+          name: "Cinta adhesiva",
+          price: 4500,
+          mode: "rollo",
+          rolloLargo: 80,
+          rolloUsado: 1,
+          rolloVueltas: 3
+        },
+        {
+          id: "sup-led",
+          name: "Tira LED RGB",
+          price: 16000,
+          mode: "metro",
+          metroLargo: 5,
+          metroUsado: 1.5
+        },
+        {
+          id: "sup-carton",
+          name: "Cartón / Embalaje",
+          price: 6000,
+          mode: "area_cm2",
+          tableroAncho: 100,
+          tableroAlto: 80,
+          usadoAncho: 60,
+          usadoAlto: 40
+        },
+        {
+          id: "sup-caja-chica",
+          name: "Caja chica",
+          price: 1200,
+          mode: "unidad",
+          unidadCant: 1
+        },
+        {
+          id: "sup-caja-grande",
+          name: "Caja grande",
+          price: 2400,
+          mode: "unidad",
+          unidadCant: 1
+        },
+        {
+          id: "sup-telgopor",
+          name: "Telgopor",
+          price: 3500,
+          mode: "unidad",
+          unidadCant: 1
+        }
+      ],
+      products: [
+        {
+          id: "prod-1",
+          name: "Cartel Luz Luminoso Feliz Cumpleaños LED RGB (#3214912108)",
+          salePrice: 39000,
+          supplyIds: ["sup-mdf", "sup-cinta", "sup-led", "sup-caja-chica", "sup-telgopor"]
+        },
+        {
+          id: "prod-2",
+          name: "Cartel Luz Luminoso Mis 15 Años LED RGB (#3356913592)",
+          salePrice: 39000,
+          supplyIds: ["sup-mdf", "sup-cinta", "sup-led", "sup-caja-chica", "sup-telgopor"]
+        },
+        {
+          id: "prod-3",
+          name: "Cartel Cuadro Luz Luminoso Feliz Cumpleaños 55cm (#3477846198)",
+          salePrice: 44000,
+          supplyIds: ["sup-mdf", "sup-cinta", "sup-led", "sup-caja-grande", "sup-telgopor"]
+        },
+        {
+          id: "prod-4",
+          name: "Cuadro Luz Luminoso River Plate LED RGB (#1848236575)",
+          salePrice: 44000,
+          supplyIds: ["sup-mdf", "sup-cinta", "sup-led", "sup-caja-grande", "sup-telgopor"]
+        },
+        {
+          id: "prod-5",
+          name: "Regulador De Velocidad 220v 2000w Para Herramientas (#2060558019)",
+          salePrice: 44000,
+          supplyIds: ["sup-caja-chica", "sup-cinta", "sup-telgopor"]
+        }
+      ],
+      salesByMonth: [
+        { id: "m-07-2026", month: "Julio", year: 2026, amount: 1225500 },
+        { id: "m-08-2026", month: "Agosto", year: 2026, amount: 1565500 },
+        { id: "m-09-2026", month: "Septiembre", year: 2026, amount: 704000 },
+        { id: "m-10-2026", month: "Octubre", year: 2026, amount: 1038000 }
+      ]
+    };
+
+    let state = loadState();
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefault();
+        const parsed = JSON.parse(raw);
+        return {
+          ...cloneDefault(),
+          ...parsed,
+          supplies: Array.isArray(parsed.supplies) ? parsed.supplies : cloneDefault().supplies,
+          products: Array.isArray(parsed.products) ? parsed.products : cloneDefault().products,
+          salesByMonth: Array.isArray(parsed.salesByMonth) ? parsed.salesByMonth : cloneDefault().salesByMonth
+        };
+      } catch (e) {
+        return cloneDefault();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function fmtMoney(n) {
+      const val = Number.isFinite(Number(n)) ? Number(n) : 0;
+      return "$" + val.toLocaleString("es-AR", {
+        minimumFractionDigits: val % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function calcSupplyCost(sup) {
+      const price = Math.max(0, Number(sup.price) || 0);
+      if (sup.mode === "unidad") {
+        const cant = Math.max(0, Number(sup.unidadCant ?? 1) || 0);
+        return price * cant;
+      }
+      if (sup.mode === "metro") {
+        const largo = Math.max(0.0001, Number(sup.metroLargo ?? 1) || 1);
+        const usado = Math.max(0, Number(sup.metroUsado ?? 1) || 0);
+        return (price / largo) * usado;
+      }
+      if (sup.mode === "area_cm2") {
+        const tAncho = Math.max(0.0001, Number(sup.tableroAncho ?? 100) || 100);
+        const tAlto = Math.max(0.0001, Number(sup.tableroAlto ?? 100) || 100);
+        const uAncho = Math.max(0, Number(sup.usadoAncho ?? 0) || 0);
+        const uAlto = Math.max(0, Number(sup.usadoAlto ?? 0) || 0);
+        const areaTablero = tAncho * tAlto;
+        const areaUsada = uAncho * uAlto;
+        return (price / areaTablero) * areaUsada;
+      }
+      if (sup.mode === "rollo") {
+        const largoRollo = Math.max(0.0001, Number(sup.rolloLargo ?? 80) || 80);
+        const largoUsado = Math.max(0, Number(sup.rolloUsado ?? 1) || 0);
+        const vueltas = Math.max(0, Number(sup.rolloVueltas ?? 1) || 0);
+        const metrosTotalesUsados = largoUsado * vueltas;
+        return (price / largoRollo) * metrosTotalesUsados;
+      }
+      return price;
+    }
+
+    function describeSupplyCalc(sup) {
+      const cost = calcSupplyCost(sup);
+      if (sup.mode === "unidad") {
+        const cant = Number(sup.unidadCant ?? 1) || 0;
+        return `Unidad (${cant} u.) · Costo: ${fmtMoney(cost)}`;
+      }
+      if (sup.mode === "metro") {
+        const largo = Number(sup.metroLargo ?? 1) || 1;
+        const usado = Number(sup.metroUsado ?? 1) || 0;
+        return `Metro (${usado} m de ${largo} m) · Costo: ${fmtMoney(cost)}`;
+      }
+      if (sup.mode === "area_cm2") {
+        const tA = Number(sup.tableroAncho ?? 100) || 100;
+        const tH = Number(sup.tableroAlto ?? 100) || 100;
+        const uA = Number(sup.usadoAncho ?? 0) || 0;
+        const uH = Number(sup.usadoAlto ?? 0) || 0;
+        const areaUsada = uA * uH;
+        const areaTab = tA * tH;
+        return `Superficie: ${areaUsada.toLocaleString("es-AR")} cm² de ${areaTab.toLocaleString("es-AR")} cm² · Costo: ${fmtMoney(cost)}`;
+      }
+      if (sup.mode === "rollo") {
+        const rL = Number(sup.rolloLargo ?? 80) || 80;
+        const uL = Number(sup.rolloUsado ?? 1) || 0;
+        const v = Number(sup.rolloVueltas ?? 1) || 0;
+        const tot = uL * v;
+        return `Rollo (${rL} m · ${uL} m × ${v} vueltas = ${tot} m) · Costo: ${fmtMoney(cost)}`;
+      }
+      return `Costo: ${fmtMoney(cost)}`;
+    }
+
+    function calcProductCost(prod) {
+      const ids = Array.isArray(prod.supplyIds) ? prod.supplyIds : [];
+      return ids.reduce((acc, sid) => {
+        const found = state.supplies.find((s) => s.id === sid);
+        return acc + (found ? calcSupplyCost(found) : 0);
+      }, 0);
+    }
+
+    function setTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+      render();
+    }
+
+    function render() {
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+      });
+
+      const container = document.getElementById("viewContainer");
+      if (state.activeTab === "catalogo") {
+        renderCatalogo(container);
+      } else if (state.activeTab === "insumos") {
+        renderInsumos(container);
+      } else if (state.activeTab === "arca") {
+        renderArca(container);
+      } else if (state.activeTab === "backup") {
+        renderBackup(container);
+      }
+    }
+
+    function renderCatalogo(container) {
+      let html = `
+        <div class="section-head">
+          <h2 class="section-title">Catálogo de Productos</h2>
+          <button type="button" class="btn btn-primary btn-sm" id="openNewProductBtn">+ Nuevo</button>
+        </div>
+      `;
+
+      if (!state.products.length) {
+        html += `<div class="card empty-msg">No hay productos cargados. Tocá "+ Nuevo" para agregar uno.</div>`;
+        container.innerHTML = html;
+        return;
+      }
+
+      state.products.forEach((prod) => {
+        const cost = calcProductCost(prod);
+        const sale = Number(prod.salePrice) || 0;
+        const diffPct = cost > 0 ? (((sale - cost) / cost) * 100).toFixed(1) : "—";
+        const isPos = diffPct !== "—" && Number(diffPct) >= 0;
+
+        html += `
+          <article class="card">
+            <div class="card-top">
+              <div>
+                <h3 class="item-title">${escapeHtml(prod.name)}</h3>
+                <p class="item-meta">${(prod.supplyIds || []).length} insumo(s) en receta</p>
+              </div>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <span class="metric-label">Precio Venta</span>
+                <span class="metric-val">${fmtMoney(sale)}</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Costo Insumos</span>
+                <span class="metric-val">${fmtMoney(cost)}</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Dif. vs Costo (%)</span>
+                <span class="metric-val ${diffPct === "—" ? "" : (isPos ? "pos" : "neg")}">${diffPct === "—" ? "—" : (Number(diffPct) > 0 ? "+" + diffPct + "%" : diffPct + "%")}</span>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm" data-edit-product="${prod.id}">Ver / Editar</button>
+              <button type="button" class="btn btn-danger btn-sm" data-del-product="${prod.id}">Eliminar</button>
+            </div>
+          </article>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderInsumos(container) {
+      let html = `
+        <div class="section-head">
+          <h2 class="section-title">Insumos y Medidas</h2>
+          <button type="button" class="btn btn-primary btn-sm" id="openNewSupplyBtn">+ Agregar ítem</button>
+        </div>
+      `;
+
+      if (!state.supplies.length) {
+        html += `<div class="card empty-msg">No hay insumos cargados. Tocá "+ Agregar ítem".</div>`;
+        container.innerHTML = html;
+        return;
+      }
+
+      state.supplies.forEach((sup) => {
+        const isEditing = state.editingSupplyId === sup.id;
+        html += `
+          <article class="card" data-supply-card="${sup.id}">
+            <div class="card-top">
+              <div>
+                <h3 class="item-title">${escapeHtml(sup.name)}</h3>
+                <p class="item-meta">Precio base: ${fmtMoney(sup.price)} · ${describeSupplyCalc(sup)}</p>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm ${isEditing ? "btn-primary" : ""}" data-toggle-edit-supply="${sup.id}">
+                ${isEditing ? "Cerrar edición" : "Editar"}
+              </button>
+              <button type="button" class="btn btn-danger btn-sm" data-del-supply="${sup.id}">Eliminar</button>
+            </div>
+
+            ${isEditing ? renderSupplyEditor(sup) : ""}
+          </article>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderSupplyEditor(sup) {
+      const mode = sup.mode || "metro";
+      let fieldsHtml = `
+        <div class="field" style="margin-top:10px">
+          <label>Nombre del insumo</label>
+          <input type="text" class="input sup-edit-name" value="${escapeAttr(sup.name)}" />
+        </div>
+        <div class="field">
+          <label>Precio ($)</label>
+          <input type="number" class="input sup-edit-price" value="${Number(sup.price) || 0}" min="0" step="0.01" />
+        </div>
+        <div class="field">
+          <label>Forma de cálculo</label>
+          <div class="mode-group">
+            <button type="button" class="mode-btn ${mode === "metro" ? "active" : ""}" data-set-sup-mode="metro">Metro</button>
+            <button type="button" class="mode-btn ${mode === "unidad" ? "active" : ""}" data-set-sup-mode="unidad">Unidad</button>
+            <button type="button" class="mode-btn ${mode === "area_cm2" ? "active" : ""}" data-set-sup-mode="area_cm2">Cálculo superficie</button>
+            <button type="button" class="mode-btn ${mode === "rollo" ? "active" : ""}" data-set-sup-mode="rollo">Rollo</button>
+          </div>
+        </div>
+      `;
+
+      if (mode === "metro") {
+        fieldsHtml += `
+          <div class="two-col">
+            <div class="field">
+              <label>Largo total (m)</label>
+              <input type="number" class="input sup-edit-metro-largo" value="${Number(sup.metroLargo ?? 1)}" min="0.01" step="0.01" />
+            </div>
+            <div class="field">
+              <label>Largo utilizado (m)</label>
+              <input type="number" class="input sup-edit-metro-usado" value="${Number(sup.metroUsado ?? 1)}" min="0" step="0.01" />
+            </div>
+          </div>
+        `;
+      } else if (mode === "unidad") {
+        fieldsHtml += `
+          <div class="field">
+            <label>Cantidad de unidades</label>
+            <input type="number" class="input sup-edit-unidad-cant" value="${Number(sup.unidadCant ?? 1)}" min="0" step="1" />
+          </div>
+        `;
+      } else if (mode === "area_cm2") {
+        const tA = Number(sup.tableroAncho ?? 100);
+        const tH = Number(sup.tableroAlto ?? 100);
+        const uA = Number(sup.usadoAncho ?? 0);
+        const uH = Number(sup.usadoAlto ?? 0);
+        fieldsHtml += `
+          <div class="two-col">
+            <div class="field">
+              <label>Ancho tablero (cm)</label>
+              <input type="number" class="input sup-edit-tab-a" value="${tA}" min="0.1" step="0.1" />
+            </div>
+            <div class="field">
+              <label>Alto tablero (cm)</label>
+              <input type="number" class="input sup-edit-tab-h" value="${tH}" min="0.1" step="0.1" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label>Largo utilizado (cm)</label>
+              <input type="number" class="input sup-edit-use-a" value="${uA}" min="0" step="0.1" />
+            </div>
+            <div class="field">
+              <label>Ancho utilizado (cm)</label>
+              <input type="number" class="input sup-edit-use-h" value="${uH}" min="0" step="0.1" />
+            </div>
+          </div>
+          <div class="calc-preview">
+            Superficie tablero: <strong>${(tA * tH).toLocaleString("es-AR")} cm²</strong> ·
+            Superficie utilizada: <strong>${(uA * uH).toLocaleString("es-AR")} cm²</strong> ·
+            Costo calculado: <strong>${fmtMoney(calcSupplyCost(sup))}</strong>
+          </div>
+        `;
+      } else if (mode === "rollo") {
+        const rL = Number(sup.rolloLargo ?? 80);
+        const uL = Number(sup.rolloUsado ?? 1);
+        const v = Number(sup.rolloVueltas ?? 1);
+        fieldsHtml += `
+          <div class="three-col">
+            <div class="field">
+              <label>Largo rollo (m)</label>
+              <input type="number" class="input sup-edit-rollo-l" value="${rL}" min="0.01" step="0.1" />
+            </div>
+            <div class="field">
+              <label>Largo usado (m)</label>
+              <input type="number" class="input sup-edit-rollo-u" value="${uL}" min="0" step="0.01" />
+            </div>
+            <div class="field">
+              <label>Vueltas</label>
+              <input type="number" class="input sup-edit-rollo-v" value="${v}" min="0" step="1" />
+            </div>
+          </div>
+          <div class="calc-preview">
+            Total utilizado: <strong>${(uL * v).toLocaleString("es-AR")} m</strong> de ${rL} m ·
+            Costo: <strong>${fmtMoney(calcSupplyCost(sup))}</strong>
+          </div>
+        `;
+      }
+
+      return `
+        <div style="margin-top:8px; padding-top:10px; border-top:1px solid var(--border)">
+          ${fieldsHtml}
+          <button type="button" class="btn btn-primary btn-sm" data-save-edit-supply="${sup.id}">Guardar cambios</button>
+        </div>
+      `;
+    }
+
+    function renderArca(container) {
+      const totalFacturado = state.salesByMonth.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const excedido = totalFacturado > TOPE_ANUAL_CAT_B;
+      const pct = Math.min(100, (totalFacturado / TOPE_ANUAL_CAT_B) * 100);
+      const months = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+      let html = `
+        <div class="section-head">
+          <h2 class="section-title">ARCA / Ventas por Mes</h2>
+        </div>
+
+        <div class="alert-banner ${excedido ? "alert-over" : "alert-ok"}">
+          ${excedido
+            ? `<strong>¡Atención! Debés recategorizar:</strong> el total facturado (${fmtMoney(totalFacturado)}) supera el tope anual de Categoría B (${fmtMoney(TOPE_ANUAL_CAT_B)}).`
+            : `<strong>Dentro del tope de Categoría B:</strong> acumulado ${fmtMoney(totalFacturado)} de ${fmtMoney(TOPE_ANUAL_CAT_B)} anual (prom. ref. ${fmtMoney(PROMEDIO_MENSUAL_CAT_B)}/mes).`}
+          <div class="progress-wrap">
+            <div class="progress-bar ${excedido ? "over" : ""}" style="width:${pct.toFixed(1)}%"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="item-title">Agregar o modificar venta mensual</h3>
+          <div class="two-col" style="margin-top:8px">
+            <div class="field">
+              <label for="saleMonthSelect">Mes</label>
+              <select id="saleMonthSelect" class="select">
+                ${months.map((m) => `<option value="${m}">${m}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="saleYearInput">Año</label>
+              <input type="number" id="saleYearInput" class="input" value="2026" min="2020" max="2035" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="saleAmountInput">Ventas brutas ($)</label>
+            <input type="number" id="saleAmountInput" class="input" placeholder="Ej: 1500000" min="0" step="1" />
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="saveSaleMonthBtn">Guardar venta del período</button>
+        </div>
+
+        <div class="card">
+          <h3 class="item-title">Historial por Mes y Año</h3>
+          <p class="item-meta">Total acumulado: <strong>${fmtMoney(totalFacturado)}</strong></p>
+      `;
+
+      if (!state.salesByMonth.length) {
+        html += `<p class="empty-msg">Sin ventas cargadas todavía.</p>`;
+      } else {
+        state.salesByMonth.forEach((s) => {
+          html += `
+            <div class="recipe-row" style="margin-top:8px">
+              <div>
+                <strong>${escapeHtml(s.month)} ${escapeHtml(String(s.year))}</strong>
+                <div class="item-meta">Venta bruta: ${fmtMoney(s.amount)}</div>
+              </div>
+              <div style="display:flex; gap:6px">
+                <button type="button" class="btn btn-sm" data-edit-sale="${s.id}">Modificar</button>
+                <button type="button" class="btn btn-danger btn-sm" data-del-sale="${s.id}">✕</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function renderBackup(container) {
+      container.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">Exportar / Importar Datos</h2>
+        </div>
+
+        <div class="card">
+          <h3 class="item-title">Respaldo y restauración (JSON)</h3>
+          <p class="item-meta">Guardá o cargá tus insumos, productos y ventas mensuales en un archivo JSON local.</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="exportJsonBtn">Exportar JSON</button>
+            <button type="button" class="btn" id="importJsonBtn">Importar JSON</button>
+            <button type="button" class="btn btn-danger" id="resetDefaultBtn">Restablecer base</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openSupplyModal() {
+      state.newSupplyDraft = {
+        name: "",
+        price: 0,
+        mode: "metro",
+        metroLargo: 1,
+        metroUsado: 1,
+        unidadCant: 1,
+        tableroAncho: 100,
+        tableroAlto: 100,
+        usadoAncho: 30,
+        usadoAlto: 30,
+        rolloLargo: 80,
+        rolloUsado: 1,
+        rolloVueltas: 3
+      };
+      document.getElementById("nsName").value = "";
+      document.getElementById("nsPrice").value = "0";
+      syncNewSupplyModalUI();
+      document.getElementById("newSupplyModal").classList.add("open");
+    }
+
+    function closeSupplyModal() {
+      document.getElementById("newSupplyModal").classList.remove("open");
+    }
+
+    function syncNewSupplyModalUI() {
+      const d = state.newSupplyDraft;
+      document.querySelectorAll("#nsModeGroup .mode-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mode === d.mode);
+      });
+
+      const dyn = document.getElementById("nsDynamicFields");
+      if (d.mode === "metro") {
+        dyn.innerHTML = `
+          <div class="two-col">
+            <div class="field">
+              <label for="nsMetroLargo">Largo total (m)</label>
+              <input type="number" id="nsMetroLargo" class="input" value="${d.metroLargo}" min="0.01" step="0.01" />
+            </div>
+            <div class="field">
+              <label for="nsMetroUsado">Largo utilizado (m)</label>
+              <input type="number" id="nsMetroUsado" class="input" value="${d.metroUsado}" min="0" step="0.01" />
+            </div>
+          </div>
+        `;
+      } else if (d.mode === "unidad") {
+        dyn.innerHTML = `
+          <div class="field">
+            <label for="nsUnidadCant">Cantidad de unidades</label>
+            <input type="number" id="nsUnidadCant" class="input" value="${d.unidadCant}" min="0" step="1" />
+          </div>
+        `;
+      } else if (d.mode === "area_cm2") {
+        dyn.innerHTML = `
+          <div class="two-col">
+            <div class="field">
+              <label for="nsTabA">Ancho tablero (cm)</label>
+              <input type="number" id="nsTabA" class="input" value="${d.tableroAncho}" min="0.1" step="0.1" />
+            </div>
+            <div class="field">
+              <label for="nsTabH">Alto tablero (cm)</label>
+              <input type="number" id="nsTabH" class="input" value="${d.tableroAlto}" min="0.1" step="0.1" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="nsUseA">Largo utilizado (cm)</label>
+              <input type="number" id="nsUseA" class="input" value="${d.usadoAncho}" min="0" step="0.1" />
+            </div>
+            <div class="field">
+              <label for="nsUseH">Ancho utilizado (cm)</label>
+              <input type="number" id="nsUseH" class="input" value="${d.usadoAlto}" min="0" step="0.1" />
+            </div>
+          </div>
+        `;
+      } else if (d.mode === "rollo") {
+        dyn.innerHTML = `
+          <div class="three-col">
+            <div class="field">
+              <label for="nsRolloL">Largo rollo (m)</label>
+              <input type="number" id="nsRolloL" class="input" value="${d.rolloLargo}" min="0.01" step="0.1" />
+            </div>
+            <div class="field">
+              <label for="nsRolloU">Largo usado (m)</label>
+              <input type="number" id="nsRolloU" class="input" value="${d.rolloUsado}" min="0" step="0.01" />
+            </div>
+            <div class="field">
+              <label for="nsRolloV">Vueltas</label>
+              <input type="number" id="nsRolloV" class="input" value="${d.rolloVueltas}" min="0" step="1" />
+            </div>
+          </div>
+        `;
+      }
+
+      updateNewSupplyPreview();
+    }
+
+    function readNewSupplyDraftFromInputs() {
+      const d = state.newSupplyDraft;
+      d.name = document.getElementById("nsName").value.trim();
+      d.price = Number(document.getElementById("nsPrice").value) || 0;
+      if (d.mode === "metro") {
+        const elL = document.getElementById("nsMetroLargo");
+        const elU = document.getElementById("nsMetroUsado");
+        if (elL) d.metroLargo = Number(elL.value) || 1;
+        if (elU) d.metroUsado = Number(elU.value) || 0;
+      } else if (d.mode === "unidad") {
+        const elC = document.getElementById("nsUnidadCant");
+        if (elC) d.unidadCant = Number(elC.value) || 0;
+      } else if (d.mode === "area_cm2") {
+        const a1 = document.getElementById("nsTabA");
+        const a2 = document.getElementById("nsTabH");
+        const u1 = document.getElementById("nsUseA");
+        const u2 = document.getElementById("nsUseH");
+        if (a1) d.tableroAncho = Number(a1.value) || 100;
+        if (a2) d.tableroAlto = Number(a2.value) || 100;
+        if (u1) d.usadoAncho = Number(u1.value) || 0;
+        if (u2) d.usadoAlto = Number(u2.value) || 0;
+      } else if (d.mode === "rollo") {
+        const rl = document.getElementById("nsRolloL");
+        const ru = document.getElementById("nsRolloU");
+        const rv = document.getElementById("nsRolloV");
+        if (rl) d.rolloLargo = Number(rl.value) || 80;
+        if (ru) d.rolloUsado = Number(ru.value) || 0;
+        if (rv) d.rolloVueltas = Number(rv.value) || 0;
+      }
+    }
+
+    function updateNewSupplyPreview() {
+      const d = state.newSupplyDraft;
+      const cost = calcSupplyCost(d);
+      let extra = "";
+      if (d.mode === "area_cm2") {
+        const supTotal = (Number(d.tableroAncho) || 0) * (Number(d.tableroAlto) || 0);
+        const supUsada = (Number(d.usadoAncho) || 0) * (Number(d.usadoAlto) || 0);
+        extra = `Tablero: ${supTotal.toLocaleString("es-AR")} cm² · Utilizado: ${supUsada.toLocaleString("es-AR")} cm² · `;
+      } else if (d.mode === "rollo") {
+        const mTot = (Number(d.rolloUsado) || 0) * (Number(d.rolloVueltas) || 0);
+        extra = `Utilizado: ${mTot.toLocaleString("es-AR")} m de ${Number(d.rolloLargo) || 0} m · `;
+      }
+      document.getElementById("nsPreview").innerHTML = `${extra}Costo estimado: <strong>${fmtMoney(cost)}</strong>`;
+    }
+
+    function saveNewSupply() {
+      readNewSupplyDraftFromInputs();
+      const d = state.newSupplyDraft;
+      if (!d.name) {
+        alert("Ingresá un nombre para el insumo.");
+        return;
+      }
+      const newItem = {
+        id: "sup-" + Date.now(),
+        name: d.name,
+        price: Math.max(0, d.price),
+        mode: d.mode,
+        metroLargo: d.metroLargo,
+        metroUsado: d.metroUsado,
+        unidadCant: d.unidadCant,
+        tableroAncho: d.tableroAncho,
+        tableroAlto: d.tableroAlto,
+        usadoAncho: d.usadoAncho,
+        usadoAlto: d.usadoAlto,
+        rolloLargo: d.rolloLargo,
+        rolloUsado: d.rolloUsado,
+        rolloVueltas: d.rolloVueltas
+      };
+      state.supplies.push(newItem);
+      saveState();
+      closeSupplyModal();
+      render();
+    }
+
+    function openProductModal(productId) {
+      state.editingProductId = productId || null;
+      const existing = productId ? state.products.find((p) => p.id === productId) : null;
+
+      document.getElementById("productModalTitle").textContent = existing ? "Editar Producto" : "Nuevo Producto";
+      document.getElementById("prodName").value = existing ? existing.name : "";
+      document.getElementById("prodPrice").value = existing ? existing.salePrice : 39000;
+      state.draftRecipeIds = existing ? [...(existing.supplyIds || [])] : [];
+
+      const select = document.getElementById("prodSupplySelect");
+      if (!state.supplies.length) {
+        select.innerHTML = `<option value="">Sin insumos cargados</option>`;
+      } else {
+        select.innerHTML = state.supplies
+          .map((s) => `<option value="${s.id}">${escapeHtml(s.name)} (${fmtMoney(calcSupplyCost(s))})</option>`)
+          .join("");
+      }
+
+      renderProductRecipeDraft();
+      document.getElementById("productModal").classList.add("open");
+    }
+
+    function closeProductModal() {
+      document.getElementById("productModal").classList.remove("open");
+    }
+
+    function renderProductRecipeDraft() {
+      const listEl = document.getElementById("prodRecipeList");
+      if (!state.draftRecipeIds.length) {
+        listEl.innerHTML = `<div class="item-meta">Todavía no agregaste insumos a este producto.</div>`;
+      } else {
+        listEl.innerHTML = state.draftRecipeIds
+          .map((sid, idx) => {
+            const sup = state.supplies.find((s) => s.id === sid);
+            if (!sup) return "";
+            return `
+              <div class="recipe-row">
+                <span>${escapeHtml(sup.name)} · <strong>${fmtMoney(calcSupplyCost(sup))}</strong></span>
+                <button type="button" class="btn btn-danger btn-sm" data-remove-recipe-idx="${idx}">Quitar</button>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      const totalCost = calcProductCost({ supplyIds: state.draftRecipeIds });
+      const saleVal = Number(document.getElementById("prodPrice").value) || 0;
+      const diffPct = totalCost > 0 ? (((saleVal - totalCost) / totalCost) * 100).toFixed(1) : "—";
+      document.getElementById("prodCostPreview").innerHTML =
+        `Costo total de insumos: <strong>${fmtMoney(totalCost)}</strong> · Dif. vs costo: <strong>${diffPct === "—" ? "—" : diffPct + "%"}</strong>`;
+    }
+
+    function saveProduct() {
+      const name = document.getElementById("prodName").value.trim();
+      const salePrice = Math.max(0, Number(document.getElementById("prodPrice").value) || 0);
+      if (!name) {
+        alert("Ingresá el nombre del producto.");
+        return;
+      }
+
+      if (state.editingProductId) {
+        const idx = state.products.findIndex((p) => p.id === state.editingProductId);
+        if (idx !== -1) {
+          state.products[idx] = {
+            ...state.products[idx],
+            name,
+            salePrice,
+            supplyIds: [...state.draftRecipeIds]
+          };
+        }
+      } else {
+        state.products.push({
+          id: "prod-" + Date.now(),
+          name,
+          salePrice,
+          supplyIds: [...state.draftRecipeIds]
+        });
+      }
+
+      saveState();
+      closeProductModal();
+      render();
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "costos-led-regulares-backup.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    document.getElementById("bottomNav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".nav-btn");
+      if (btn && btn.dataset.tab) {
+        setTab(btn.dataset.tab);
+      }
+    });
+
+    document.getElementById("openSupplyModalBtn")?.addEventListener("click", openSupplyModal);
+    document.getElementById("closeSupplyModalBtn").addEventListener("click", closeSupplyModal);
+    document.getElementById("cancelSupplyModalBtn").addEventListener("click", closeSupplyModal);
+    document.getElementById("saveNewSupplyBtn").addEventListener("click", saveNewSupply);
+
+    document.getElementById("nsModeGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".mode-btn");
+      if (!btn || !btn.dataset.mode) return;
+      readNewSupplyDraftFromInputs();
+      state.newSupplyDraft.mode = btn.dataset.mode;
+      syncNewSupplyModalUI();
+    });
+
+    document.getElementById("newSupplyModal").addEventListener("input", () => {
+      readNewSupplyDraftFromInputs();
+      updateNewSupplyPreview();
+    });
+
+    document.getElementById("closeProductModalBtn").addEventListener("click", closeProductModal);
+    document.getElementById("cancelProductModalBtn").addEventListener("click", closeProductModal);
+    document.getElementById("saveProductBtn").addEventListener("click", saveProduct);
+    document.getElementById("prodPrice").addEventListener("input", renderProductRecipeDraft);
+
+    document.getElementById("addRecipeItemBtn").addEventListener("click", () => {
+      const sid = document.getElementById("prodSupplySelect").value;
+      if (!sid) return;
+      state.draftRecipeIds.push(sid);
+      renderProductRecipeDraft();
+    });
+
+    document.getElementById("prodRecipeList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-remove-recipe-idx]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.removeRecipeIdx);
+      state.draftRecipeIds.splice(idx, 1);
+      renderProductRecipeDraft();
+    });
+
+    document.getElementById("viewContainer").addEventListener("click", (e) => {
+      if (e.target.closest("#openNewProductBtn")) {
+        openProductModal(null);
+        return;
+      }
+
+      const editProdBtn = e.target.closest("[data-edit-product]");
+      if (editProdBtn) {
+        openProductModal(editProdBtn.dataset.editProduct);
+        return;
+      }
+
+      const delProdBtn = e.target.closest("[data-del-product]");
+      if (delProdBtn) {
+        const pid = delProdBtn.dataset.delProduct;
+        state.products = state.products.filter((p) => p.id !== pid);
+        saveState();
+        render();
+        return;
+      }
+
+      if (e.target.closest("#openNewSupplyBtn")) {
+        openSupplyModal();
+        return;
+      }
+
+      const toggleEditSupBtn = e.target.closest("[data-toggle-edit-supply]");
+      if (toggleEditSupBtn) {
+        const sid = toggleEditSupBtn.dataset.toggleEditSupply;
+        state.editingSupplyId = state.editingSupplyId === sid ? null : sid;
+        render();
+        return;
+      }
+
+      const delSupBtn = e.target.closest("[data-del-supply]");
+      if (delSupBtn) {
+        const sid = delSupBtn.dataset.delSupply;
+        state.supplies = state.supplies.filter((s) => s.id !== sid);
+        state.products.forEach((p) => {
+          p.supplyIds = (p.supplyIds || []).filter((id) => id !== sid);
+        });
+        if (state.editingSupplyId === sid) state.editingSupplyId = null;
+        saveState();
+        render();
+        return;
+      }
+
+      const setModeBtn = e.target.closest("[data-set-sup-mode]");
+      if (setModeBtn) {
+        const card = setModeBtn.closest("[data-supply-card]");
+        const sid = card ? card.dataset.supplyCard : null;
+        const sup = state.supplies.find((s) => s.id === sid);
+        if (sup) {
+          sup.mode = setModeBtn.dataset.setSupMode;
+          saveState();
+          render();
+        }
+        return;
+      }
+
+      const saveEditSupBtn = e.target.closest("[data-save-edit-supply]");
+      if (saveEditSupBtn) {
+        const sid = saveEditSupBtn.dataset.saveEditSupply;
+        const card = saveEditSupBtn.closest("[data-supply-card]");
+        const sup = state.supplies.find((s) => s.id === sid);
+        if (sup && card) {
+          const nameInput = card.querySelector(".sup-edit-name");
+          const priceInput = card.querySelector(".sup-edit-price");
+          if (nameInput && nameInput.value.trim()) sup.name = nameInput.value.trim();
+          if (priceInput) sup.price = Math.max(0, Number(priceInput.value) || 0);
+
+          const mL = card.querySelector(".sup-edit-metro-largo");
+          const mU = card.querySelector(".sup-edit-metro-usado");
+          if (mL) sup.metroLargo = Number(mL.value) || 1;
+          if (mU) sup.metroUsado = Number(mU.value) || 0;
+
+          const uC = card.querySelector(".sup-edit-unidad-cant");
+          if (uC) sup.unidadCant = Number(uC.value) || 0;
+
+          const tA = card.querySelector(".sup-edit-tab-a");
+          const tH = card.querySelector(".sup-edit-tab-h");
+          const uA = card.querySelector(".sup-edit-use-a");
+          const uH = card.querySelector(".sup-edit-use-h");
+          if (tA) sup.tableroAncho = Number(tA.value) || 100;
+          if (tH) sup.tableroAlto = Number(tH.value) || 100;
+          if (uA) sup.usadoAncho = Number(uA.value) || 0;
+          if (uH) sup.usadoAlto = Number(uH.value) || 0;
+
+          const rL = card.querySelector(".sup-edit-rollo-l");
+          const rU = card.querySelector(".sup-edit-rollo-u");
+          const rV = card.querySelector(".sup-edit-rollo-v");
+          if (rL) sup.rolloLargo = Number(rL.value) || 80;
+          if (rU) sup.rolloUsado = Number(rU.value) || 0;
+          if (rV) sup.rolloVueltas = Number(rV.value) || 0;
+
+          state.editingSupplyId = null;
+          saveState();
+          render();
+        }
+        return;
+      }
+
+      if (e.target.closest("#saveSaleMonthBtn")) {
+        const month = document.getElementById("saleMonthSelect").value;
+        const year = Number(document.getElementById("saleYearInput").value) || 2026;
+        const amount = Math.max(0, Number(document.getElementById("saleAmountInput").value) || 0);
+
+        const existingIdx = state.salesByMonth.findIndex(
+          (item) => item.month === month && Number(item.year) === year
+        );
+        if (existingIdx !== -1) {
+          state.salesByMonth[existingIdx].amount = amount;
+        } else {
+          state.salesByMonth.push({
+            id: `m-${month}-${year}-${Date.now()}`,
+            month,
+            year,
+            amount
+          });
+        }
+        saveState();
+        render();
+        return;
+      }
+
+      const editSaleBtn = e.target.closest("[data-edit-sale]");
+      if (editSaleBtn) {
+        const sale = state.salesByMonth.find((item) => item.id === editSaleBtn.dataset.editSale);
+        if (sale) {
+          document.getElementById("saleMonthSelect").value = sale.month;
+          document.getElementById("saleYearInput").value = sale.year;
+          document.getElementById("saleAmountInput").value = sale.amount;
+          document.getElementById("saleAmountInput").focus();
+        }
+        return;
+      }
+
+      const delSaleBtn = e.target.closest("[data-del-sale]");
+      if (delSaleBtn) {
+        state.salesByMonth = state.salesByMonth.filter((item) => item.id !== delSaleBtn.dataset.delSale);
+        saveState();
+        render();
+        return;
+      }
+
+      if (e.target.closest("#exportJsonBtn")) {
+        exportJson();
+        return;
+      }
+
+      if (e.target.closest("#importJsonBtn")) {
+        document.getElementById("importJsonInput").click();
+        return;
+      }
+
+      if (e.target.closest("#resetDefaultBtn")) {
+        if (confirm("¿Restablecer los datos base y borrar cambios actuales?")) {
+          state = cloneDefault();
+          saveState();
+          render();
+        }
+      }
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(String(ev.target.result || "{}"));
+          state = {
+            ...cloneDefault(),
+            ...imported,
+            supplies: Array.isArray(imported.supplies) ? imported.supplies : cloneDefault().supplies,
+            products: Array.isArray(imported.products) ? imported.products : cloneDefault().products,
+            salesByMonth: Array.isArray(imported.salesByMonth) ? imported.salesByMonth : cloneDefault().salesByMonth
+          };
+          saveState();
+          render();
+          alert("Respaldo importado correctamente.");
+        } catch (err) {
+          alert("El archivo JSON no es válido.");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    render();
+  </script>
+</body>
+</html>
