@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/descomprimir-zip.yml'
+      - 'trigger-extract.txt'
   workflow_dispatch:
 
 permissions:
