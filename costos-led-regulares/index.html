@@ -442,7 +442,7 @@
       <div>
         <h1 class="brand-title">Kyntek</h1>
       </div>
-      <span class="badge-pill">Cat. B</span>
+      <span class="badge-pill" id="currentCategoryBadge">Cat. B</span>
     </header>
 
     <main id="viewContainer"></main>
@@ -546,11 +546,23 @@
 
   <script>
     const STORAGE_KEY = "costos_led_regulares_v4";
-    const TOPE_ANUAL_CAT_B = 17595182.74;
-    const PROMEDIO_MENSUAL_CAT_B = 1466265.23;
+    const MONOTRIBUTO_TOPES = {
+  "A": 12009410.45,
+  "B": 17595182.74,
+  "C": 24670494.31,
+  "D": 30628651.43,
+  "E": 36028231.33,
+  "F": 45151659.41,
+  "G": 53995798.87,
+  "H": 81924660.37,
+  "I": 91699761.9,
+  "J": 105012519.2,
+  "K": 126610838.75
+};
 
     const DEFAULT_DATA = {
       activeTab: "catalogo",
+      monotributoCategory: "B",
       editingSupplyId: null,
       editingProductId: null,
       draftRecipeIds: [],
@@ -781,6 +793,8 @@
     }
 
     function render() {
+      const categoryBadge = document.getElementById("currentCategoryBadge");
+      if (categoryBadge) categoryBadge.textContent = `Cat. ${state.monotributoCategory || "B"}`;
       document.querySelectorAll(".nav-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
       });
@@ -1002,8 +1016,11 @@
 
     function renderArca(container) {
       const totalFacturado = state.salesByMonth.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-      const excedido = totalFacturado > TOPE_ANUAL_CAT_B;
-      const pct = Math.min(100, (totalFacturado / TOPE_ANUAL_CAT_B) * 100);
+      const category = state.monotributoCategory || "B";
+      const topeAnual = MONOTRIBUTO_TOPES[category] || MONOTRIBUTO_TOPES.B;
+      const promedioMensual = topeAnual / 12;
+      const excedido = totalFacturado > topeAnual;
+      const pct = Math.min(100, (totalFacturado / topeAnual) * 100);
       const months = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
       let html = `
@@ -1011,10 +1028,30 @@
           <h2 class="section-title">ARCA / Ventas por Mes</h2>
         </div>
 
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div>
+              <div class="item-meta">Categoría de monotributo</div>
+              <div class="item-title" style="font-size:18px">Categoría ${category}</div>
+              <div class="item-meta">Tope anual: <strong>${fmtMoney(topeAnual)}</strong></div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="changeCategoryBtn">Cambiar categoría</button>
+          </div>
+          <div id="categoryEditor" style="display:none;margin-top:12px">
+            <div class="field">
+              <label for="monotributoCategorySelect">Seleccioná tu categoría</label>
+              <select id="monotributoCategorySelect" class="select">
+                ${Object.keys(MONOTRIBUTO_TOPES).map((key) => `<option value="${key}" ${key === category ? "selected" : ""}>Categoría ${key} · Tope ${fmtMoney(MONOTRIBUTO_TOPES[key])}</option>`).join("")}
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="saveCategoryBtn">Guardar categoría</button>
+          </div>
+        </div>
+
         <div class="alert-banner ${excedido ? "alert-over" : "alert-ok"}">
           ${excedido
-            ? `<strong>¡Atención! Debés recategorizar:</strong> el total facturado (${fmtMoney(totalFacturado)}) supera el tope anual de Categoría B (${fmtMoney(TOPE_ANUAL_CAT_B)}).`
-            : `<strong>Dentro del tope de Categoría B:</strong> acumulado ${fmtMoney(totalFacturado)} de ${fmtMoney(TOPE_ANUAL_CAT_B)} anual (prom. ref. ${fmtMoney(PROMEDIO_MENSUAL_CAT_B)}/mes).`}
+            ? `<strong>¡Atención! Superaste el tope de Categoría ${category}:</strong> el total facturado (${fmtMoney(totalFacturado)}) supera ${fmtMoney(topeAnual)}.`
+            : `<strong>Dentro del tope de Categoría ${category}:</strong> acumulado ${fmtMoney(totalFacturado)} de ${fmtMoney(topeAnual)} anual (promedio de referencia ${fmtMoney(promedioMensual)}/mes).`}
           <div class="progress-wrap">
             <div class="progress-bar ${excedido ? "over" : ""}" style="width:${pct.toFixed(1)}%"></div>
           </div>
@@ -1487,6 +1524,20 @@
     });
 
     document.getElementById("viewContainer").addEventListener("click", (e) => {
+      if (e.target.closest("#changeCategoryBtn")) {
+        const editor = document.getElementById("categoryEditor");
+        if (editor) editor.style.display = editor.style.display === "none" ? "block" : "none";
+        return;
+      }
+      if (e.target.closest("#saveCategoryBtn")) {
+        const selected = document.getElementById("monotributoCategorySelect")?.value;
+        if (selected && MONOTRIBUTO_TOPES[selected]) {
+          state.monotributoCategory = selected;
+          saveState();
+          render();
+        }
+        return;
+      }
       if (e.target.closest("#openNewProductBtn")) {
         openProductModal(null);
         return;
