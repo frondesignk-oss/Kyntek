@@ -1,0 +1,57 @@
+name: Extraer ZIP de costos LED
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/descomprimir-zip.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extraer archivos del ZIP
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, shutil
+          archive = pathlib.Path("costos-led-regulares-github.zip")
+          target = pathlib.Path("costos-led-regulares")
+          if not archive.exists():
+              raise SystemExit("No se encontró costos-led-regulares-github.zip")
+          with zipfile.ZipFile(archive) as z:
+              names = [n for n in z.namelist() if n and not n.startswith("/") and ".." not in pathlib.PurePosixPath(n).parts]
+              roots = {pathlib.PurePosixPath(n).parts[0] for n in names if len(pathlib.PurePosixPath(n).parts) > 1}
+              strip = next(iter(roots)) if len(roots) == 1 and all(pathlib.PurePosixPath(n).parts[0] == next(iter(roots)) for n in names) else None
+              for name in names:
+                  p = pathlib.PurePosixPath(name)
+                  parts = p.parts[1:] if strip else p.parts
+                  if not parts:
+                      continue
+                  dest = target.joinpath(*parts)
+                  if name.endswith("/"):
+                      dest.mkdir(parents=True, exist_ok=True)
+                  else:
+                      dest.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(name) as src, open(dest, "wb") as out:
+                          shutil.copyfileobj(src, out)
+          print("Contenido extraído en", target)
+          PY
+
+      - name: Guardar archivos en GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add costos-led-regulares
+          git diff --cached --quiet || git commit -m "Extraer proyecto de costos LED"
+          git push
