@@ -825,11 +825,12 @@
         return;
       }
 
-      state.products.forEach((prod) => {
+      [...state.products].sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "es", { sensitivity: "base", numeric: true })).forEach((prod) => {
         const cost = calcProductCost(prod);
         const sale = Number(prod.salePrice) || 0;
+        const gain = sale - cost;
         const diffPct = cost > 0 ? (((sale - cost) / cost) * 100).toFixed(1) : "—";
-        const isPos = diffPct !== "—" && Number(diffPct) >= 0;
+        const isPos = gain >= 0;
 
         html += `
           <article class="card">
@@ -852,6 +853,8 @@
               <div class="metric-box">
                 <span class="metric-label">Dif. vs Costo (%)</span>
                 <span class="metric-val ${diffPct === "—" ? "" : (isPos ? "pos" : "neg")}">${diffPct === "—" ? "—" : (Number(diffPct) > 0 ? "+" + diffPct + "%" : diffPct + "%")}</span>
+                <span class="metric-label" style="margin-top:5px">Ganancia</span>
+                <span class="metric-val ${isPos ? "pos" : "neg"}">${fmtMoney(gain)}</span>
               </div>
             </div>
 
@@ -881,7 +884,7 @@
         return;
       }
 
-      state.supplies.forEach((sup) => {
+      [...state.supplies].sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "es", { sensitivity: "base", numeric: true })).forEach((sup) => {
         const isEditing = state.editingSupplyId === sup.id;
         html += `
           <article class="card" data-supply-card="${sup.id}">
