@@ -543,7 +543,7 @@
     </div>
   </div>
 
-  <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none" />
+  <input type="file" id="importTextInput" accept=".txt,text/plain" style="display:none" />
 
   <script>
     const STORAGE_KEY = "costos_led_regulares_v4";
@@ -1077,11 +1077,11 @@
         </div>
 
         <div class="card">
-          <h3 class="item-title">Respaldo y restauración (JSON)</h3>
-          <p class="item-meta">Guardá o cargá tus insumos, productos y ventas mensuales en un archivo JSON local.</p>
+          <h3 class="item-title">Respaldo de datos (archivo de texto)</h3>
+          <p class="item-meta">Exportá todos tus insumos, productos y ventas a un archivo .txt. Para recuperar tus datos, elegí ese mismo archivo desde Importar.</p>
           <div class="btn-row">
-            <button type="button" class="btn btn-primary" id="exportJsonBtn">Exportar JSON</button>
-            <button type="button" class="btn" id="importJsonBtn">Importar JSON</button>
+            <button type="button" class="btn btn-primary" id="exportTextBtn">Exportar archivo</button>
+            <button type="button" class="btn" id="importTextBtn">Importar archivo</button>
             <button type="button" class="btn btn-danger" id="resetDefaultBtn">Restablecer base</button>
           </div>
         </div>
@@ -1345,16 +1345,89 @@
       render();
     }
 
-    function exportJson() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    function escapeTextCell(value) {
+      return String(value ?? "").replace(/\\/g, "\\\\").replace(/\t/g, "\\t").replace(/\r/g, "\\r").replace(/\n/g, "\\n");
+    }
+
+    function splitTextRow(line) {
+      const cells = [];
+      let value = "";
+      let escaped = false;
+      for (const char of line) {
+        if (escaped) {
+          value += char === "t" ? "\t" : char === "n" ? "\n" : char === "r" ? "\r" : char;
+          escaped = false;
+        } else if (char === "\\") {
+          escaped = true;
+        } else if (char === "\t") {
+          cells.push(value);
+          value = "";
+        } else {
+          value += char;
+        }
+      }
+      if (escaped) value += "\\";
+      cells.push(value);
+      return cells;
+    }
+
+    function exportText() {
+      const lines = ["COSTOS_LED_REGULARES_V1", "[INSUMOS]"];
+      const supplyFields = ["id","name","price","mode","metroLargo","metroUsado","unidadCant","tableroAncho","tableroAlto","usadoAncho","usadoAlto","rolloLargo","rolloUsado","rolloVueltas"];
+      lines.push(supplyFields.join("\t"));
+      state.supplies.forEach(item => lines.push(supplyFields.map(key => escapeTextCell(item[key] ?? "")).join("\t")));
+      lines.push("[PRODUCTOS]", "id\tname\tsalePrice\tsupplyIds");
+      state.products.forEach(item => lines.push([item.id,item.name,item.salePrice,(item.supplyIds || []).join(",")].map(escapeTextCell).join("\t")));
+      lines.push("[VENTAS]", "id\tmonth\tyear\tamount");
+      state.salesByMonth.forEach(item => lines.push([item.id,item.month,item.year,item.amount].map(escapeTextCell).join("\t")));
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "costos-led-regulares-backup.json";
+      a.download = "costos-led-regulares-respaldo.txt";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function importTextBackup(rawText) {
+      const lines = rawText.replace(/^\uFEFF/, "").split(/\r?\n/);
+      if (lines[0].trim() !== "COSTOS_LED_REGULARES_V1") {
+        // Compatibilidad con respaldos JSON anteriores.
+        if (lines[0].trim().startsWith("{")) {
+          const oldData = JSON.parse(rawText);
+          if (!oldData || !Array.isArray(oldData.supplies) || !Array.isArray(oldData.products) || !Array.isArray(oldData.salesByMonth)) {
+            throw new Error("Formato de respaldo no reconocido.");
+          }
+          return oldData;
+        }
+        throw new Error("El archivo no es un respaldo válido de Costos LED.");
+      }
+      const imported = { supplies: [], products: [], salesByMonth: [] };
+      let section = "";
+      for (const line of lines.slice(1)) {
+        if (!line.trim()) continue;
+        if (line === "[INSUMOS]" || line === "[PRODUCTOS]" || line === "[VENTAS]") {
+          section = line.slice(1,-1).toLowerCase();
+          continue;
+        }
+        if (line.startsWith("id\t")) continue;
+        const values = splitTextRow(line);
+        if (section === "insumos") {
+          const keys = ["id","name","price","mode","metroLargo","metroUsado","unidadCant","tableroAncho","tableroAlto","usadoAncho","usadoAlto","rolloLargo","rolloUsado","rolloVueltas"];
+          const item = {};
+          keys.forEach((key,index) => { if (values[index] !== undefined && values[index] !== "") item[key] = values[index]; });
+          ["price","metroLargo","metroUsado","unidadCant","tableroAncho","tableroAlto","usadoAncho","usadoAlto","rolloLargo","rolloUsado","rolloVueltas"].forEach(key => { if (item[key] !== undefined) item[key] = Number(item[key]) || 0; });
+          if (item.id && item.name) imported.supplies.push(item);
+        } else if (section === "productos") {
+          if (values[0] && values[1]) imported.products.push({ id:values[0], name:values[1], salePrice:Number(values[2]) || 0, supplyIds:(values[3] || "").split(",").filter(Boolean) });
+        } else if (section === "ventas") {
+          if (values[0] && values[1]) imported.salesByMonth.push({ id:values[0], month:values[1], year:Number(values[2]) || 2026, amount:Number(values[3]) || 0 });
+        }
+      }
+      if (!imported.supplies.length && !imported.products.length && !imported.salesByMonth.length) throw new Error("El archivo no contiene datos para importar.");
+      return imported;
     }
 
     function escapeHtml(str) {
@@ -1559,13 +1632,13 @@
         return;
       }
 
-      if (e.target.closest("#exportJsonBtn")) {
-        exportJson();
+      if (e.target.closest("#exportTextBtn")) {
+        exportText();
         return;
       }
 
-      if (e.target.closest("#importJsonBtn")) {
-        document.getElementById("importJsonInput").click();
+      if (e.target.closest("#importTextBtn")) {
+        document.getElementById("importTextInput").click();
         return;
       }
 
@@ -1578,13 +1651,13 @@
       }
     });
 
-    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+    document.getElementById("importTextInput").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
         try {
-          const imported = JSON.parse(String(ev.target.result || "{}"));
+          const imported = importTextBackup(String(ev.target.result || ""));
           state = {
             ...cloneDefault(),
             ...imported,
@@ -1594,9 +1667,9 @@
           };
           saveState();
           render();
-          alert("Respaldo importado correctamente.");
+          alert("Datos recuperados correctamente.");
         } catch (err) {
-          alert("El archivo JSON no es válido.");
+          alert(err.message || "No se pudo leer el archivo. Verificá que sea un respaldo de Costos LED.");
         }
         e.target.value = "";
       };
