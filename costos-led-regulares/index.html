@@ -857,6 +857,7 @@
 
             <div class="btn-row">
               <button type="button" class="btn btn-sm" data-edit-product="${prod.id}">Ver / Editar</button>
+              <button type="button" class="btn btn-sm" data-duplicate-product="${prod.id}">Duplicar</button>
               <button type="button" class="btn btn-danger btn-sm" data-del-product="${prod.id}">Eliminar</button>
             </div>
           </article>
@@ -895,6 +896,7 @@
               <button type="button" class="btn btn-sm ${isEditing ? "btn-primary" : ""}" data-toggle-edit-supply="${sup.id}">
                 ${isEditing ? "Cerrar edición" : "Editar"}
               </button>
+              <button type="button" class="btn btn-sm" data-duplicate-supply="${sup.id}">Duplicar</button>
               <button type="button" class="btn btn-danger btn-sm" data-del-supply="${sup.id}">Eliminar</button>
             </div>
 
@@ -1554,6 +1556,19 @@
         return;
       }
 
+      const duplicateProdBtn = e.target.closest("[data-duplicate-product]");
+      if (duplicateProdBtn) {
+        const original = state.products.find((p) => p.id === duplicateProdBtn.dataset.duplicateProduct);
+        if (!original) return;
+        const newName = prompt("Ingresá el nombre para la copia:", original.name + " (copia)");
+        if (newName === null) return;
+        if (!newName.trim()) { alert("Ingresá un nombre para el producto duplicado."); return; }
+        state.products.push({ ...JSON.parse(JSON.stringify(original)), id: "prod-" + Date.now(), name: newName.trim() });
+        saveState();
+        render();
+        return;
+      }
+
       const delProdBtn = e.target.closest("[data-del-product]");
       if (delProdBtn) {
         const pid = delProdBtn.dataset.delProduct;
@@ -1572,6 +1587,19 @@
       if (toggleEditSupBtn) {
         const sid = toggleEditSupBtn.dataset.toggleEditSupply;
         state.editingSupplyId = state.editingSupplyId === sid ? null : sid;
+        render();
+        return;
+      }
+
+      const duplicateSupBtn = e.target.closest("[data-duplicate-supply]");
+      if (duplicateSupBtn) {
+        const original = state.supplies.find((item) => item.id === duplicateSupBtn.dataset.duplicateSupply);
+        if (!original) return;
+        const newName = prompt("Ingresá el nombre para la copia:", original.name + " (copia)");
+        if (newName === null) return;
+        if (!newName.trim()) { alert("Ingresá un nombre para el insumo duplicado."); return; }
+        state.supplies.push({ ...JSON.parse(JSON.stringify(original)), id: "sup-" + Date.now(), name: newName.trim() });
+        saveState();
         render();
         return;
       }
