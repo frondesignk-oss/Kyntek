@@ -28,7 +28,8 @@ jobs:
 
       - name: Install compatible Gradle
         run: |
-          cd costos-led-regulares/android
+          mkdir -p "$RUNNER_TEMP/gradle"
+          cd "$RUNNER_TEMP/gradle"
           curl -L https://services.gradle.org/distributions/gradle-8.2.1-bin.zip -o gradle.zip
           unzip -q gradle.zip
 
@@ -184,7 +185,7 @@ jobs:
       - name: Build Debug APK
         run: |
           cd costos-led-regulares/android
-          ./gradle-8.2.1/bin/gradle assembleDebug --no-daemon
+          "$RUNNER_TEMP/gradle/gradle-8.2.1/bin/gradle" assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
