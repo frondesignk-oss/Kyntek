@@ -44,6 +44,11 @@ jobs:
           include ':app'
           EOF
 
+          cat << 'EOF' > android/gradle.properties
+          android.useAndroidX=true
+          android.enableJetifier=true
+          EOF
+
           cat << 'EOF' > android/build.gradle
           buildscript {
             repositories {
