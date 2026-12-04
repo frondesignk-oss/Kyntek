@@ -26,6 +26,12 @@ jobs:
         with:
           packages: platform-tools platforms;android-34 build-tools;34.0.0
 
+      - name: Install compatible Gradle
+        run: |
+          cd costos-led-regulares/android
+          curl -L https://services.gradle.org/distributions/gradle-8.2.1-bin.zip -o gradle.zip
+          unzip -q gradle.zip
+
       - name: Create Android WebView project
         working-directory: costos-led-regulares
         run: |
@@ -178,7 +184,7 @@ jobs:
       - name: Build Debug APK
         run: |
           cd costos-led-regulares/android
-          gradle assembleDebug --no-daemon
+          ./gradle-8.2.1/bin/gradle assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
