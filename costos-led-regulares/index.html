@@ -482,7 +482,7 @@
 
       <div class="field">
         <label for="nsPrice">Precio ($)</label>
-        <input type="number" id="nsPrice" class="input" value="0" min="0" step="0.01" />
+        <input type="text" inputmode="decimal" id="nsPrice" class="input money-input" value="0" />
       </div>
 
       <div class="field">
@@ -520,7 +520,7 @@
 
       <div class="field">
         <label for="prodPrice">Precio Venta ($)</label>
-        <input type="number" id="prodPrice" class="input" value="39000" min="0" step="1" />
+        <input type="text" inputmode="numeric" id="prodPrice" class="input money-input" value="39.000" />
       </div>
 
       <div class="field">
@@ -708,6 +708,17 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+    }
+
+    function parseMoneyInput(value) {
+      const normalized = String(value ?? "").trim().replace(/\\./g, "").replace(",", ".");
+      const parsed = Number(normalized);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function fmtMoneyInput(value) {
+      const number = Number(value) || 0;
+      return number.toLocaleString("es-AR", { maximumFractionDigits: 2 });
     }
 
     function fmtMoney(n) {
@@ -920,7 +931,7 @@
         </div>
         <div class="field">
           <label>Precio ($)</label>
-          <input type="number" class="input sup-edit-price" value="${Number(sup.price) || 0}" min="0" step="0.01" />
+          <input type="text" inputmode="decimal" class="input sup-edit-price money-input" value="${fmtMoneyInput(sup.price)}" />
         </div>
         <div class="field">
           <label>Forma de cálculo</label>
@@ -1090,7 +1101,7 @@
           </div>
           <div class="field">
             <label for="saleAmountInput">Ventas brutas ($)</label>
-            <input type="number" id="saleAmountInput" class="input" placeholder="Ej: 1500000" min="0" step="1" />
+            <input type="text" inputmode="numeric" id="saleAmountInput" class="input money-input" placeholder="Ej: 1.500.000" />
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="saveSaleMonthBtn">Guardar venta del período</button>
         </div>
@@ -1158,7 +1169,7 @@
         rolloVueltas: 3
       };
       document.getElementById("nsName").value = "";
-      document.getElementById("nsPrice").value = "0";
+      document.getElementById("nsPrice").value = fmtMoneyInput(0);
       syncNewSupplyModalUI();
       document.getElementById("newSupplyModal").classList.add("open");
     }
@@ -1242,7 +1253,7 @@
     function readNewSupplyDraftFromInputs() {
       const d = state.newSupplyDraft;
       d.name = document.getElementById("nsName").value.trim();
-      d.price = Number(document.getElementById("nsPrice").value) || 0;
+      d.price = parseMoneyInput(document.getElementById("nsPrice").value);
       if (d.mode === "metro") {
         const elL = document.getElementById("nsMetroLargo");
         const elU = document.getElementById("nsMetroUsado");
@@ -1320,7 +1331,7 @@
 
       document.getElementById("productModalTitle").textContent = existing ? "Editar Producto" : "Nuevo Producto";
       document.getElementById("prodName").value = existing ? existing.name : "";
-      document.getElementById("prodPrice").value = existing ? existing.salePrice : 39000;
+      document.getElementById("prodPrice").value = fmtMoneyInput(existing ? existing.salePrice : 39000);
       state.draftRecipeIds = existing ? [...(existing.supplyIds || [])] : [];
 
       const select = document.getElementById("prodSupplySelect");
@@ -1360,7 +1371,7 @@
       }
 
       const totalCost = calcProductCost({ supplyIds: state.draftRecipeIds });
-      const saleVal = Number(document.getElementById("prodPrice").value) || 0;
+      const saleVal = parseMoneyInput(document.getElementById("prodPrice").value);
       const diffPct = totalCost > 0 ? (((saleVal - totalCost) / totalCost) * 100).toFixed(1) : "—";
       document.getElementById("prodCostPreview").innerHTML =
         `Costo total de insumos: <strong>${fmtMoney(totalCost)}</strong> · Dif. vs costo: <strong>${diffPct === "—" ? "—" : diffPct + "%"}</strong>`;
@@ -1368,7 +1379,7 @@
 
     function saveProduct() {
       const name = document.getElementById("prodName").value.trim();
-      const salePrice = Math.max(0, Number(document.getElementById("prodPrice").value) || 0);
+      const salePrice = Math.max(0, parseMoneyInput(document.getElementById("prodPrice").value));
       if (!name) {
         alert("Ingresá el nombre del producto.");
         return;
@@ -1499,6 +1510,14 @@
     function escapeAttr(str) {
       return escapeHtml(str).replace(/'/g, "&#39;");
     }
+
+    document.addEventListener("focusin", (e) => {
+      if (e.target.matches(".money-input")) e.target.value = e.target.value.replace(/\\./g, "");
+    });
+
+    document.addEventListener("focusout", (e) => {
+      if (e.target.matches(".money-input")) e.target.value = fmtMoneyInput(parseMoneyInput(e.target.value));
+    });
 
     document.getElementById("bottomNav").addEventListener("click", (e) => {
       const btn = e.target.closest(".nav-btn");
@@ -1654,7 +1673,7 @@
           const nameInput = card.querySelector(".sup-edit-name");
           const priceInput = card.querySelector(".sup-edit-price");
           if (nameInput && nameInput.value.trim()) sup.name = nameInput.value.trim();
-          if (priceInput) sup.price = Math.max(0, Number(priceInput.value) || 0);
+          if (priceInput) sup.price = Math.max(0, parseMoneyInput(priceInput.value));
 
           const mL = card.querySelector(".sup-edit-metro-largo");
           const mU = card.querySelector(".sup-edit-metro-usado");
@@ -1690,7 +1709,7 @@
       if (e.target.closest("#saveSaleMonthBtn")) {
         const month = document.getElementById("saleMonthSelect").value;
         const year = Number(document.getElementById("saleYearInput").value) || 2026;
-        const amount = Math.max(0, Number(document.getElementById("saleAmountInput").value) || 0);
+        const amount = Math.max(0, parseMoneyInput(document.getElementById("saleAmountInput").value));
 
         const existingIdx = state.salesByMonth.findIndex(
           (item) => item.month === month && Number(item.year) === year
@@ -1716,7 +1735,7 @@
         if (sale) {
           document.getElementById("saleMonthSelect").value = sale.month;
           document.getElementById("saleYearInput").value = sale.year;
-          document.getElementById("saleAmountInput").value = sale.amount;
+          document.getElementById("saleAmountInput").value = fmtMoneyInput(sale.amount);
           document.getElementById("saleAmountInput").focus();
         }
         return;
