@@ -1027,6 +1027,8 @@
       const excedido = totalFacturado > topeAnual;
       const pct = Math.min(100, (totalFacturado / topeAnual) * 100);
       const months = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+      const chartSales = [...state.salesByMonth].sort((a,b) => Number(a.year)-Number(b.year) || months.indexOf(a.month)-months.indexOf(b.month));
+      const chartMax = Math.max(1, ...chartSales.map(item => Number(item.amount) || 0));
 
       let html = `
         <div class="section-head">
@@ -1060,6 +1062,16 @@
           <div class="progress-wrap">
             <div class="progress-bar ${excedido ? "over" : ""}" style="width:${pct.toFixed(1)}%"></div>
           </div>
+        </div>
+
+        <div class="card">
+          <h3 class="item-title">Evolución de ventas</h3>
+          <p class="item-meta">Gráfico de barras verticales · ventas brutas por mes</p>
+          ${chartSales.length ? '<div style="display:flex;align-items:flex-end;gap:10px;height:190px;overflow-x:auto;padding:12px 2px 0;border-bottom:1px solid var(--border)">' + chartSales.map((item) => {
+            const amount = Number(item.amount) || 0;
+            const height = Math.max(5, (amount / chartMax) * 135);
+            return '<div style="min-width:54px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px"><span style="font-size:9px;color:var(--muted);white-space:nowrap">' + fmtMoney(amount) + '</span><div title="' + escapeAttr(item.month) + ' ' + Number(item.year) + ': ' + fmtMoney(amount) + '" style="width:min(34px,75%);height:' + height + 'px;min-height:5px;background:linear-gradient(180deg,#60a5fa,#2563eb);border-radius:6px 6px 0 0"></div><span style="font-size:10px;color:var(--text);white-space:nowrap">' + escapeHtml(String(item.month).slice(0,3)) + ' \'' + String(item.year).slice(-2) + '</span></div>';
+          }).join("") + '</div>' : '<p class="empty-msg">Cargá ventas mensuales para ver su evolución.</p>'}
         </div>
 
         <div class="card">
