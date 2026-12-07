@@ -711,7 +711,7 @@
     }
 
     function parseMoneyInput(value) {
-      const normalized = String(value ?? "").trim().replace(/\\./g, "").replace(",", ".");
+      const normalized = String(value ?? "").trim().replace(/\./g, "").replace(",", ".");
       const parsed = Number(normalized);
       return Number.isFinite(parsed) ? parsed : 0;
     }
@@ -1512,7 +1512,7 @@
     }
 
     document.addEventListener("focusin", (e) => {
-      if (e.target.matches(".money-input")) e.target.value = e.target.value.replace(/\\./g, "");
+      if (e.target.matches(".money-input")) e.target.value = e.target.value.replace(/\./g, "");
     });
 
     document.addEventListener("focusout", (e) => {
