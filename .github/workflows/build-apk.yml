@@ -39,12 +39,14 @@ jobs:
           mkdir -p android/app/src/main/java/com/costosled/app
           mkdir -p android/app/src/main/res/layout
           mkdir -p android/app/src/main/res/values
+          mkdir -p android/app/src/main/res/drawable-nodpi
           mkdir -p android/app/src/main/assets
 
           cp index.html android/app/src/main/assets/index.html
           cp manifest.json android/app/src/main/assets/manifest.json
           cp icon-192.png android/app/src/main/assets/icon-192.png
           cp icon-512.png android/app/src/main/assets/icon-512.png
+          cp icon-512.jpg android/app/src/main/res/drawable-nodpi/ic_launcher.jpg
 
           cat << 'EOF' > android/settings.gradle
           rootProject.name = "Kyntech"
@@ -134,6 +136,8 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <application
                   android:label="@string/app_name"
+                  android:icon="@drawable/ic_launcher"
+                  android:roundIcon="@drawable/ic_launcher"
                   android:theme="@style/Theme.App"
                   android:usesCleartextTraffic="true">
                   <activity
