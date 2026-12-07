@@ -829,7 +829,7 @@
         const cost = calcProductCost(prod);
         const sale = Number(prod.salePrice) || 0;
         const gain = sale - cost;
-        const diffPct = cost > 0 ? (((sale - cost) / cost) * 100).toFixed(1) : "—";
+        const marginPct = sale > 0 ? ((gain / sale) * 100).toFixed(2) : "—";
         const isPos = gain >= 0;
 
         html += `
@@ -851,8 +851,8 @@
                 <span class="metric-val">${fmtMoney(cost)}</span>
               </div>
               <div class="metric-box">
-                <span class="metric-label">Dif. vs Costo (%)</span>
-                <span class="metric-val ${diffPct === "—" ? "" : (isPos ? "pos" : "neg")}">${diffPct === "—" ? "—" : (Number(diffPct) > 0 ? "+" + diffPct + "%" : diffPct + "%")}</span>
+                <span class="metric-label">Margen de ganancia (%)</span>
+                <span class="metric-val ${marginPct === "—" ? "" : (isPos ? "pos" : "neg")}">${marginPct === "—" ? "—" : marginPct + "%"}</span>
                 <span class="metric-label" style="margin-top:5px">Ganancia</span>
                 <span class="metric-val ${isPos ? "pos" : "neg"}">${fmtMoney(gain)}</span>
               </div>
